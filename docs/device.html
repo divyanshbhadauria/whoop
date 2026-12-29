@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Device · STRAP//LOCAL</title>
+  <link rel="icon" href="./icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./dash.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <strong>STRAP//LOCAL</strong>
+      <div class="nav-links">
+        <a href="./index.html">Pulse</a>
+        <a href="./live.html">Live</a>
+        <a href="./lab.html">Link lab</a>
+        <a class="active" href="./device.html">Device</a>
+      </div>
+    </nav>
+    <h1>Device board</h1>
+    <p class="lead">Identity and battery from the last unbonded GATT read. No subscription, no bond.</p>
+    <div class="grid">
+      <article class="card">
+        <h2>Battery</h2>
+        <p class="kpi" id="batt">--%</p>
+      </article>
+      <article class="card">
+        <h2>Firmware</h2>
+        <p class="kpi" id="fw" style="font-size:28px">--</p>
+      </article>
+      <article class="card" style="grid-column: 1 / -1">
+        <h2>Identity</h2>
+        <dl class="kv" id="kv"></dl>
+      </article>
+    </div>
+  </div>
+  <script>
+    fetch("./data/snapshot.json").then((r) => r.json()).then((data) => {
+      const d = data.device || {};
+      document.getElementById("batt").textContent = (d.battery ?? "--") + "%";
+      document.getElementById("fw").textContent = d.firmware || "--";
+      const kv = document.getElementById("kv");
+      [["Name", d.name], ["Manufacturer", d.manufacturer], ["Model", d.model], ["Serial", d.serial], ["Hardware", d.hardware], ["Address", d.address], ["RSSI", d.rssi != null ? d.rssi + " dBm" : "--"], ["Captured", data.captured_at]].forEach(([k, v]) => {
+        const row = document.createElement("div");
+        row.innerHTML = `<dt>${k}</dt><dd>${v || "--"}</dd>`;
+        kv.appendChild(row);
+      });
+    });
+  </script>
+</body>
+</html>

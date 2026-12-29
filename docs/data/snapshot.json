@@ -1,0 +1,122 @@
+{
+  "source": "linux-ble-worn-capture",
+  "captured_at": "2026-12-29T13:00:40Z",
+  "device": {
+    "name": "WHOOP 5B00809667",
+    "address": "C3:03:36:42:B9:0D",
+    "manufacturer": "WHOOP Inc.",
+    "model": "5.0",
+    "serial": "5B00809667",
+    "firmware": "50.42.1.0",
+    "hardware": "WG50_r45",
+    "battery": 100,
+    "rssi": -84
+  },
+  "link": {
+    "connected": true,
+    "paired": false,
+    "bonded": false,
+    "mode": "unbonded",
+    "notes": [
+      "Strap was worn and the optical sensor was blinking.",
+      "Unbonded Heart Rate Measurement streamed live BPM.",
+      "The link dropped after a few seconds; later reconnects timed out.",
+      "Standard GATT still does not need a BlueZ bond."
+    ]
+  },
+  "samples": [
+    {
+      "t": 1798549149.407434,
+      "iso": "2026-12-29T12:59:09Z",
+      "hr": 81,
+      "rr_ms": [
+        755
+      ],
+      "flags": 16,
+      "hex": "10510503"
+    },
+    {
+      "t": 1798549150.5774627,
+      "iso": "2026-12-29T12:59:10Z",
+      "hr": 81,
+      "rr_ms": [
+        777
+      ],
+      "flags": 16,
+      "hex": "10511c03"
+    },
+    {
+      "t": 1798549151.2593155,
+      "iso": "2026-12-29T12:59:11Z",
+      "hr": 81,
+      "rr_ms": [
+        1541
+      ],
+      "flags": 16,
+      "hex": "10512a06"
+    },
+    {
+      "t": 1798549152.5759256,
+      "iso": "2026-12-29T12:59:12Z",
+      "hr": 80,
+      "rr_ms": [
+        771
+      ],
+      "flags": 16,
+      "hex": "10501503"
+    },
+    {
+      "t": 1798549153.5513537,
+      "iso": "2026-12-29T12:59:13Z",
+      "hr": 80,
+      "rr_ms": [
+        765,
+        732
+      ],
+      "flags": 16,
+      "hex": "10500f03ee02"
+    },
+    {
+      "t": 1798549218.2427325,
+      "iso": "2026-12-29T13:00:18Z",
+      "hr": 78,
+      "rr_ms": [],
+      "flags": 0,
+      "hex": "004e"
+    },
+    {
+      "t": 1798549219.2178197,
+      "iso": "2026-12-29T13:00:19Z",
+      "hr": 79,
+      "rr_ms": [],
+      "flags": 0,
+      "hex": "004f"
+    }
+  ],
+  "metrics": {
+    "hr": 79,
+    "hr_min": 78,
+    "hr_max": 81,
+    "hr_avg": 80.0,
+    "hrv_rmssd": 20.3,
+    "battery": 100
+  },
+  "services": [
+    {
+      "uuid": "0000180d-0000-1000-8000-00805f9b34fb",
+      "name": "Heart Rate"
+    },
+    {
+      "uuid": "0000180f-0000-1000-8000-00805f9b34fb",
+      "name": "Battery"
+    },
+    {
+      "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+      "name": "Device Information"
+    },
+    {
+      "uuid": "fd4b0001-cce1-4033-93ce-002d5875f58a",
+      "name": "WHOOP 5 vendor"
+    }
+  ]
+}

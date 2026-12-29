@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live · STRAP//LOCAL</title>
+  <link rel="icon" href="./icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./dash.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <strong>STRAP//LOCAL</strong>
+      <div class="nav-links">
+        <a href="./index.html">Pulse</a>
+        <a class="active" href="./live.html">Live</a>
+        <a href="./lab.html">Link lab</a>
+        <a href="./device.html">Device</a>
+      </div>
+    </nav>
+    <h1>Unbonded live</h1>
+    <p class="lead">This board never asks BlueZ to pair. Chrome or Edge talks straight to the standard Heart Rate and Battery services.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="pulse"><div><div class="kpi" id="bpm">--</div><small>BPM</small></div></div>
+        <p><button class="btn" id="go">Connect without pairing</button></p>
+        <p class="muted" id="status">Idle. Wear the strap, then connect.</p>
+      </article>
+      <article class="card">
+        <h2>Session</h2>
+        <dl class="kv">
+          <div><dt>Battery</dt><dd id="batt">--</dd></div>
+          <div><dt>Samples</dt><dd id="n">0</dd></div>
+          <div><dt>Min / max</dt><dd id="range">--</dd></div>
+          <div><dt>HRV RMSSD</dt><dd id="hrv">--</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+  <script>
+    const samples = [];
+    const $ = (id) => document.getElementById(id);
+    function parseHr(view) {
+      if (!view || view.byteLength < 2) return { hr: 0, rr: [] };
+      const flags = view.getUint8(0);
+      let i = 1;
+      const hr = flags & 1 ? view.getUint16(i, true) : view.getUint8(i);
+      i += flags & 1 ? 2 : 1;
+      if (flags & 8) i += 2;
+      const rr = [];
+      if (flags & 16) while (i + 1 < view.byteLength) { rr.push(Math.round(view.getUint16(i, true) * 1000 / 1024)); i += 2; }
+      return { hr, rr };
+    }
+    function render() {
+      const hrs = samples.map((s) => s.hr).filter(Boolean);
+      $("n").textContent = samples.length;
+      $("bpm").textContent = hrs.at(-1) || "--";
+      $("range").textContent = hrs.length ? Math.min(...hrs) + " / " + Math.max(...hrs) : "--";
+      const rr = samples.flatMap((s) => s.rr);
+      if (rr.length > 1) {
+        let sum = 0;
+        for (let i = 1; i < rr.length; i++) sum += (rr[i] - rr[i - 1]) ** 2;
+        $("hrv").textContent = Math.round(Math.sqrt(sum / (rr.length - 1))) + " ms";
+      }
+    }
+    fetch("./data/snapshot.json").then((r) => r.json()).then((data) => {
+      if (data.device && data.device.battery != null) $("batt").textContent = data.device.battery + "%";
+    }).catch(() => {});
+    $("go").onclick = async () => {
+      if (!navigator.bluetooth) { $("status").textContent = "Web Bluetooth needs Chrome or Edge."; return; }
+      try {
+        $("status").textContent = "Pick WHOOP…";
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: "WHOOP" }, { services: ["heart_rate"] }],
+          optionalServices: ["battery_service"],
+        });
+        const server = await device.gatt.connect();
+        try {
+          const batt = await (await (await server.getPrimaryService("battery_service")).getCharacteristic("battery_level")).readValue();
+          $("batt").textContent = batt.getUint8(0) + "%";
+        } catch (_) {}
+        const char = await (await server.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+        await char.startNotifications();
+        $("status").textContent = "Streaming unbonded from " + (device.name || "WHOOP");
+        char.addEventListener("characteristicvaluechanged", (ev) => {
+          const sample = parseHr(ev.target.value);
+          if (sample.hr) samples.push(sample);
+          render();
+        });
+      } catch (err) {
+        $("status").textContent = String(err);
+      }
+    };
+  </script>
+</body>
+</html>

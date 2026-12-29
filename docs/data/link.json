@@ -1,0 +1,18 @@
+{
+  "captured_at": "2026-12-29T12:45:19Z",
+  "address": "C3:03:36:42:B9:0D",
+  "name": "WHOOP 5B00809667",
+  "strategies": [
+    {"name": "Unbonded connect", "ok": true, "detail": "Standard GATT available, battery 100%"},
+    {"name": "Heart Rate notify without bond", "ok": true, "detail": "Notify started; 0 BPM samples while idle/off-wrist"},
+    {"name": "BlueZ pair NoInputNoOutput", "ok": false, "detail": "AuthenticationFailed"},
+    {"name": "BlueZ pair KeyboardDisplay", "ok": false, "detail": "AuthenticationFailed"},
+    {"name": "Remove + rediscover + pair", "ok": false, "detail": "AuthenticationFailed"},
+    {"name": "Vendor fd4b notify without bond", "ok": false, "detail": "Subscribe stalls until a bond exists"}
+  ],
+  "framework": {
+    "primary": "unbonded",
+    "pair_required": false,
+    "fallback": "If bond fails, reconnect and keep streaming standard Heart Rate, Battery, and Device Information."
+  }
+}
