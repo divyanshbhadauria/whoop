@@ -38,7 +38,7 @@ PYTHONPATH=framework python -m whoop_link --duration 20 --bond
 
 ## Dashboards
 
-- `docs/index.html` — pulse board
+- `docs/index.html` — overview board. Last-session BPM is labeled as history, not live.
 - `docs/live.html` — unbonded Web Bluetooth live view
 - `docs/lab.html` — pairing vs unbonded strategy lab
 - `docs/device.html` — identity and battery

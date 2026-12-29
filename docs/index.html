@@ -3,103 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>STRAP//LOCAL — WHOOP 5 dashboard</title>
-  <meta name="description" content="Local WHOOP 5 dashboard. Live Bluetooth, no subscription." />
-  <meta name="theme-color" content="#0d0507" />
+  <title>STRAP//LOCAL</title>
+  <meta name="description" content="Local WHOOP 5 dashboard. Live heart rate, session metrics, no subscription." />
+  <meta name="theme-color" content="#101214" />
   <link rel="icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
-  <script>document.documentElement.classList.add("js");</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body data-link="idle">
-  <canvas id="field" aria-hidden="true"></canvas>
-
+<body data-mode="session">
   <header class="top">
     <div class="brand">
-      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="3" y="15" width="42" height="18" rx="9" />
-        <path d="M3 24h12l3-5 5 12 5-17 4 10h13" />
-      </svg>
+      <span class="mark">S</span>
       <div>
         <h1>STRAP//LOCAL</h1>
-        <p class="sub">WHOOP 5.0, read over Bluetooth</p>
+        <p>WHOOP 5.0 local monitor</p>
       </div>
     </div>
     <nav class="pages" aria-label="Pages">
-      <a href="./index.html" aria-current="page">Pulse</a>
+      <a href="./index.html" aria-current="page">Overview</a>
       <a href="./live.html">Live</a>
-      <a href="./lab.html">Link lab</a>
+      <a href="./lab.html">Link</a>
       <a href="./device.html">Device</a>
     </nav>
-    <div class="top-actions">
-      <span id="linkState" class="pill idle" role="status">snapshot</span>
-      <button id="liveBtn" class="btn" type="button">Connect live BLE</button>
+    <div class="actions">
+      <span id="linkState" class="status">Last session</span>
+      <button id="liveBtn" class="btn" type="button">Connect live</button>
     </div>
   </header>
 
   <main>
-    <section class="stage" aria-label="Heart rate">
-      <canvas id="ecg" aria-hidden="true"></canvas>
-      <div class="heart" id="heart">
-        <div class="bloom" aria-hidden="true"></div>
-        <canvas id="orb" aria-hidden="true"></canvas>
-        <div class="bpm-wrap">
-          <span id="bpm" class="bpm is-empty" data-none>--</span>
-          <span class="unit">BPM</span>
+    <section class="hero">
+      <div>
+        <p class="eyebrow" id="hrLabel">Last session heart rate</p>
+        <div class="hr-line">
+          <strong id="bpm">--</strong>
+          <span>BPM</span>
         </div>
+        <p class="note" id="stageNote">These numbers are from the last worn capture, not a live reading.</p>
       </div>
-      <p id="stageNote" class="stage-note">Reading the last capture</p>
+      <dl class="hero-meta">
+        <div><dt>Wear</dt><dd id="wearState">Not live</dd></div>
+        <div><dt>Battery</dt><dd id="battery">--%</dd></div>
+        <div><dt>Updated</dt><dd id="capturedAt">--</dd></div>
+      </dl>
     </section>
 
-    <section class="readouts" aria-label="Readings">
-      <article class="stat plate reveal">
-        <p>Battery</p>
-        <div class="row"><strong id="battery" class="is-empty">--%</strong></div>
-        <div class="meter" aria-hidden="true"><i id="batteryFill"></i></div>
+    <section class="metrics" aria-label="Session metrics">
+      <article>
+        <p>Resting estimate</p>
+        <strong id="rhr">--</strong>
+        <small>Lowest BPM in this session</small>
       </article>
-      <article class="stat plate reveal">
+      <article>
         <p>HRV RMSSD</p>
-        <div class="row">
-          <strong id="hrv" class="is-empty">-- ms</strong>
-          <small>from R-R intervals</small>
-        </div>
-        <div id="rrStrip" class="strip" aria-hidden="true"></div>
+        <strong id="hrv">--</strong>
+        <small>From R-R intervals</small>
       </article>
-      <article class="stat plate reveal">
-        <p>Session range</p>
-        <div class="row">
-          <strong id="range" class="is-empty">--</strong>
-          <small><span id="avg">avg --</span><span id="zone">zone --</span></small>
-        </div>
-        <div class="track" aria-hidden="true"><i id="rangeFill"></i></div>
+      <article>
+        <p>Session average</p>
+        <strong id="avg">--</strong>
+        <small id="range">Range --</small>
       </article>
-      <article class="stat plate reveal">
-        <p>Signal</p>
-        <div class="row">
-          <strong id="rssi" class="is-empty">-- dBm</strong>
-          <small>at capture</small>
-        </div>
-        <div id="rssiBars" class="strip bars" aria-hidden="true"></div>
+      <article>
+        <p>Heart-rate zone</p>
+        <strong id="zone">--</strong>
+        <small>Based on current or last BPM</small>
       </article>
     </section>
 
-    <section class="grid">
-      <article class="card plate wide reveal">
-        <div class="card-h">
-          <h2>Live trace</h2>
-          <span id="sampleCount">0 samples</span>
-        </div>
-        <div class="scope">
-          <canvas id="chart" role="img" aria-label="Heart rate over time. No samples yet."></canvas>
-          <p id="chartEmpty" class="scope-empty">Wear the strap and connect live BLE to draw the trace.</p>
-          <div id="chartTip" class="tip" hidden></div>
-        </div>
-      </article>
+    <section class="panel">
+      <div class="panel-h">
+        <h2>Session trace</h2>
+        <span id="sampleCount">0 samples</span>
+      </div>
+      <canvas id="chart" height="220" role="img" aria-label="Heart rate over the last session"></canvas>
+      <p id="chartEmpty" class="empty">No heart-rate samples in this view.</p>
+    </section>
 
-      <article class="card plate reveal">
-        <div class="card-h"><h2>Strap</h2></div>
+    <section class="split">
+      <article class="panel">
+        <h2>What WHOOP can show</h2>
+        <table>
+          <thead><tr><th>Factor</th><th>WHOOP app</th><th>This dashboard</th></tr></thead>
+          <tbody>
+            <tr><td>Live heart rate</td><td>Yes</td><td>Yes, when worn and connected</td></tr>
+            <tr><td>R-R intervals / HRV</td><td>Yes</td><td>Yes, from live R-R packets</td></tr>
+            <tr><td>Resting heart rate</td><td>Overnight</td><td>Session estimate only</td></tr>
+            <tr><td>Heart-rate zones</td><td>Yes</td><td>Yes, from BPM</td></tr>
+            <tr><td>Battery and device info</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Recovery 0-100%</td><td>Yes</td><td>Not computed. Needs overnight history</td></tr>
+            <tr><td>Strain 0-21</td><td>Yes</td><td>Not computed. Needs a full-day HR series</td></tr>
+            <tr><td>Sleep stages</td><td>Yes</td><td>Needs bonded history offload</td></tr>
+            <tr><td>Skin temperature</td><td>Yes</td><td>Needs bonded history offload</td></tr>
+            <tr><td>Respiratory rate</td><td>Yes</td><td>Needs overnight history</td></tr>
+            <tr><td>SpO2</td><td>Health Monitor</td><td>Raw optical only, after bond</td></tr>
+            <tr><td>Steps / activity</td><td>Yes</td><td>Needs bonded history offload</td></tr>
+            <tr><td>Stress score</td><td>Peak / Life</td><td>Not computed</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="panel">
+        <h2>Strap</h2>
         <dl class="kv">
           <div><dt>Name</dt><dd id="devName">--</dd></div>
           <div><dt>Model</dt><dd id="devModel">--</dd></div>
@@ -107,151 +113,20 @@
           <div><dt>Firmware</dt><dd id="devFw">--</dd></div>
           <div><dt>Hardware</dt><dd id="devHw">--</dd></div>
           <div><dt>Address</dt><dd id="devAddr">--</dd></div>
+          <div><dt>Signal</dt><dd id="rssi">--</dd></div>
         </dl>
-      </article>
-
-      <article class="card plate reveal">
-        <div class="card-h"><h2>Link</h2></div>
+        <h2 class="subhead">Link notes</h2>
         <ul id="notes" class="notes"></ul>
-      </article>
-
-      <article class="card plate wide reveal">
-        <div class="card-h"><h2>GATT map</h2></div>
-        <div id="gatt" class="gatt"></div>
       </article>
     </section>
   </main>
 
   <footer>
-    <p>Not affiliated with WHOOP. Not a medical device. Built for a strap you own, without the subscription.</p>
-    <p id="capturedAt">captured --</p>
+    <p>Not affiliated with WHOOP. Not a medical device. Last-session BPM is stored history, not a live off-wrist reading.</p>
   </footer>
 
-  <!-- Browsers block fetch() on file://, so this copy of data/snapshot.json is the last fallback
-       when index.html is opened straight from disk. Served pages never use it. -->
   <script type="application/json" id="snapshotFallback">
-{
-  "source": "linux-ble-worn-capture",
-  "captured_at": "2026-12-29T13:00:40Z",
-  "device": {
-    "name": "WHOOP 5B00809667",
-    "address": "C3:03:36:42:B9:0D",
-    "manufacturer": "WHOOP Inc.",
-    "model": "5.0",
-    "serial": "5B00809667",
-    "firmware": "50.42.1.0",
-    "hardware": "WG50_r45",
-    "battery": 100,
-    "rssi": -84
-  },
-  "link": {
-    "connected": true,
-    "paired": false,
-    "bonded": false,
-    "mode": "unbonded",
-    "notes": [
-      "Strap was worn and the optical sensor was blinking.",
-      "Unbonded Heart Rate Measurement streamed live BPM.",
-      "The link dropped after a few seconds; later reconnects timed out.",
-      "Standard GATT still does not need a BlueZ bond."
-    ]
-  },
-  "samples": [
-    {
-      "t": 1798549149.407434,
-      "iso": "2026-12-29T12:59:09Z",
-      "hr": 81,
-      "rr_ms": [
-        755
-      ],
-      "flags": 16,
-      "hex": "10510503"
-    },
-    {
-      "t": 1798549150.5774627,
-      "iso": "2026-12-29T12:59:10Z",
-      "hr": 81,
-      "rr_ms": [
-        777
-      ],
-      "flags": 16,
-      "hex": "10511c03"
-    },
-    {
-      "t": 1798549151.2593155,
-      "iso": "2026-12-29T12:59:11Z",
-      "hr": 81,
-      "rr_ms": [
-        1541
-      ],
-      "flags": 16,
-      "hex": "10512a06"
-    },
-    {
-      "t": 1798549152.5759256,
-      "iso": "2026-12-29T12:59:12Z",
-      "hr": 80,
-      "rr_ms": [
-        771
-      ],
-      "flags": 16,
-      "hex": "10501503"
-    },
-    {
-      "t": 1798549153.5513537,
-      "iso": "2026-12-29T12:59:13Z",
-      "hr": 80,
-      "rr_ms": [
-        765,
-        732
-      ],
-      "flags": 16,
-      "hex": "10500f03ee02"
-    },
-    {
-      "t": 1798549218.2427325,
-      "iso": "2026-12-29T13:00:18Z",
-      "hr": 78,
-      "rr_ms": [],
-      "flags": 0,
-      "hex": "004e"
-    },
-    {
-      "t": 1798549219.2178197,
-      "iso": "2026-12-29T13:00:19Z",
-      "hr": 79,
-      "rr_ms": [],
-      "flags": 0,
-      "hex": "004f"
-    }
-  ],
-  "metrics": {
-    "hr": 79,
-    "hr_min": 78,
-    "hr_max": 81,
-    "hr_avg": 80.0,
-    "hrv_rmssd": 20.3,
-    "battery": 100
-  },
-  "services": [
-    {
-      "uuid": "0000180d-0000-1000-8000-00805f9b34fb",
-      "name": "Heart Rate"
-    },
-    {
-      "uuid": "0000180f-0000-1000-8000-00805f9b34fb",
-      "name": "Battery"
-    },
-    {
-      "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
-      "name": "Device Information"
-    },
-    {
-      "uuid": "fd4b0001-cce1-4033-93ce-002d5875f58a",
-      "name": "WHOOP 5 vendor"
-    }
-  ]
-}
+  {"source":"linux-ble-worn-capture","captured_at":"2026-12-29T13:00:40Z","wear":{"state":"off_wrist","live_hr":null},"device":{"name":"WHOOP 5B00809667","address":"C3:03:36:42:B9:0D","manufacturer":"WHOOP Inc.","model":"5.0","serial":"5B00809667","firmware":"50.42.1.0","hardware":"WG50_r45","battery":100,"rssi":-36},"link":{"connected":false,"paired":false,"bonded":false,"mode":"unbonded","notes":["Last worn session streamed 78-81 BPM.","Off-wrist check: connected, Heart Rate notify started, 0 packets in 12 seconds."]},"samples":[{"iso":"2026-12-29T12:59:09Z","hr":81,"rr_ms":[755]},{"iso":"2026-12-29T12:59:10Z","hr":81,"rr_ms":[777]},{"iso":"2026-12-29T12:59:11Z","hr":81,"rr_ms":[1541]},{"iso":"2026-12-29T12:59:12Z","hr":80,"rr_ms":[771]},{"iso":"2026-12-29T12:59:13Z","hr":80,"rr_ms":[765,732]},{"iso":"2026-12-29T13:00:18Z","hr":78,"rr_ms":[]},{"iso":"2026-12-29T13:00:19Z","hr":79,"rr_ms":[]}],"metrics":{"hr":79,"hr_min":78,"hr_max":81,"hr_avg":80.0,"hrv_rmssd":20.3,"rhr_estimate":78,"battery":100}}
   </script>
   <script src="./app.js"></script>
 </body>

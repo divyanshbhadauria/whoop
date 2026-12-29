@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Live · STRAP//LOCAL</title>
   <link rel="icon" href="./icon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./dash.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
     <nav class="nav">
       <strong>STRAP//LOCAL</strong>
       <div class="nav-links">
-        <a href="./index.html">Pulse</a>
+        <a href="./index.html">Overview</a>
         <a class="active" href="./live.html">Live</a>
         <a href="./lab.html">Link lab</a>
         <a href="./device.html">Device</a>
@@ -83,11 +83,25 @@
         const char = await (await server.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
         await char.startNotifications();
         $("status").textContent = "Streaming unbonded from " + (device.name || "WHOOP");
+        let lastBeat = Date.now();
         char.addEventListener("characteristicvaluechanged", (ev) => {
           const sample = parseHr(ev.target.value);
-          if (sample.hr) samples.push(sample);
-          render();
+          if (sample.hr) {
+            samples.push(sample);
+            lastBeat = Date.now();
+            render();
+          }
         });
+        device.addEventListener("gattserverdisconnected", () => {
+          $("bpm").textContent = "--";
+          $("status").textContent = "Link lost. Last live BPM was cleared.";
+        });
+        setInterval(() => {
+          if (Date.now() - lastBeat > 8000) {
+            $("bpm").textContent = "--";
+            $("status").textContent = "No heart-rate packet. The strap may be off-wrist.";
+          }
+        }, 1000);
       } catch (err) {
         $("status").textContent = String(err);
       }
