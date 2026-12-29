@@ -56,48 +56,48 @@
       <div>
         <p class="eyebrow" id="hrLabel">Last session heart rate</p>
         <div class="hr-line">
-          <strong id="bpm">--</strong>
+          <strong id="bpm">79</strong>
           <span>BPM</span>
         </div>
         <p class="note" id="stageNote">Last worn capture. Not a live reading.</p>
       </div>
       <dl class="hero-meta">
         <div><dt>Wear</dt><dd id="wearState">Not live</dd></div>
-        <div><dt>Battery</dt><dd id="battery">--%</dd></div>
-        <div><dt>Updated</dt><dd id="capturedAt">--</dd></div>
+        <div><dt>Battery</dt><dd id="battery">100%</dd></div>
+        <div><dt>Updated</dt><dd id="capturedAt">Dec 29, 2026, 6:30 PM</dd></div>
       </dl>
     </section>
 
     <section class="metrics" aria-label="Available metrics">
       <article>
         <p>Resting heart rate</p>
-        <strong id="rhr">--</strong>
+        <strong id="rhr">78</strong>
         <small>Lowest BPM in this session</small>
       </article>
       <article>
         <p>HRV</p>
-        <strong id="hrv">--</strong>
+        <strong id="hrv">20.3 ms</strong>
         <small>RMSSD from R-R intervals</small>
       </article>
       <article>
         <p>Average heart rate</p>
-        <strong id="avg">--</strong>
-        <small id="range">Range --</small>
+        <strong id="avg">80</strong>
+        <small id="range">Range 78–81</small>
       </article>
       <article>
         <p>Zone</p>
-        <strong id="zone">--</strong>
-        <small id="zoneShare">Rest / warm / work / peak</small>
+        <strong id="zone">Rest</strong>
+        <small id="zoneShare">Rest 7 · Warm 0 · Work 0 · Peak 0</small>
       </article>
     </section>
 
     <section class="panel">
       <div class="panel-h">
         <h2>Heart rate</h2>
-        <span id="sampleCount">0 samples</span>
+        <span id="sampleCount">7 samples</span>
       </div>
       <canvas id="chart" height="240" role="img" aria-label="Heart rate over the last session"></canvas>
-      <p id="chartEmpty" class="empty">No heart-rate samples yet. Wear the strap and connect live.</p>
+      <p id="chartEmpty" class="empty" hidden>No heart-rate samples yet. Wear the strap and connect live.</p>
     </section>
 
     <section class="health" aria-label="Health monitor">
@@ -112,15 +112,15 @@
     <section class="split">
       <article class="panel">
         <h2>R-R intervals</h2>
-        <p id="rrList" class="rr">No R-R intervals in this session.</p>
+        <p id="rrList" class="rr">755 ms · 777 ms · 1541 ms · 771 ms · 765 ms · 732 ms</p>
       </article>
       <article class="panel">
         <h2>Strap</h2>
         <dl class="kv">
-          <div><dt>Name</dt><dd id="devName">--</dd></div>
-          <div><dt>Model</dt><dd id="devModel">--</dd></div>
-          <div><dt>Firmware</dt><dd id="devFw">--</dd></div>
-          <div><dt>Battery</dt><dd id="devBatt">--</dd></div>
+          <div><dt>Name</dt><dd id="devName">WHOOP 5B00809667</dd></div>
+          <div><dt>Model</dt><dd id="devModel">5.0</dd></div>
+          <div><dt>Firmware</dt><dd id="devFw">50.42.1.0</dd></div>
+          <div><dt>Battery</dt><dd id="devBatt">100%</dd></div>
         </dl>
         <p class="note" id="deviceNote">Open Device for serial, hardware, and address.</p>
       </article>
