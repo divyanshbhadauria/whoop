@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>STRAP//LOCAL</title>
-  <meta name="description" content="Local WHOOP 5 dashboard. Live heart rate, session metrics, no subscription." />
-  <meta name="theme-color" content="#101214" />
+  <meta name="description" content="Local WHOOP 5 dashboard for recovery, strain, sleep, heart rate, and health metrics." />
+  <meta name="theme-color" content="#0e1114" />
   <link rel="icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,18 +14,18 @@
 </head>
 <body data-mode="session">
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="./index.html">
       <span class="mark">S</span>
-      <div>
-        <h1>STRAP//LOCAL</h1>
-        <p>WHOOP 5.0 local monitor</p>
-      </div>
-    </div>
+      <span>
+        <strong>STRAP//LOCAL</strong>
+        <small>WHOOP 5.0</small>
+      </span>
+    </a>
     <nav class="pages" aria-label="Pages">
       <a href="./index.html" aria-current="page">Overview</a>
       <a href="./live.html">Live</a>
-      <a href="./lab.html">Link</a>
       <a href="./device.html">Device</a>
+      <a href="./lab.html">Link</a>
     </nav>
     <div class="actions">
       <span id="linkState" class="status">Last session</span>
@@ -34,6 +34,24 @@
   </header>
 
   <main>
+    <section class="scores" aria-label="Daily scores">
+      <article class="score locked">
+        <p>Recovery</p>
+        <strong id="recovery">—</strong>
+        <small>Needs overnight HRV, sleep, and resting heart rate</small>
+      </article>
+      <article class="score locked">
+        <p>Day strain</p>
+        <strong id="strain">—</strong>
+        <small>Needs a full-day heart-rate series</small>
+      </article>
+      <article class="score locked">
+        <p>Sleep</p>
+        <strong id="sleep">—</strong>
+        <small>Needs overnight history from the strap</small>
+      </article>
+    </section>
+
     <section class="hero">
       <div>
         <p class="eyebrow" id="hrLabel">Last session heart rate</p>
@@ -41,7 +59,7 @@
           <strong id="bpm">--</strong>
           <span>BPM</span>
         </div>
-        <p class="note" id="stageNote">These numbers are from the last worn capture, not a live reading.</p>
+        <p class="note" id="stageNote">Last worn capture. Not a live reading.</p>
       </div>
       <dl class="hero-meta">
         <div><dt>Wear</dt><dd id="wearState">Not live</dd></div>
@@ -50,83 +68,71 @@
       </dl>
     </section>
 
-    <section class="metrics" aria-label="Session metrics">
+    <section class="metrics" aria-label="Available metrics">
       <article>
-        <p>Resting estimate</p>
+        <p>Resting heart rate</p>
         <strong id="rhr">--</strong>
         <small>Lowest BPM in this session</small>
       </article>
       <article>
-        <p>HRV RMSSD</p>
+        <p>HRV</p>
         <strong id="hrv">--</strong>
-        <small>From R-R intervals</small>
+        <small>RMSSD from R-R intervals</small>
       </article>
       <article>
-        <p>Session average</p>
+        <p>Average heart rate</p>
         <strong id="avg">--</strong>
         <small id="range">Range --</small>
       </article>
       <article>
-        <p>Heart-rate zone</p>
+        <p>Zone</p>
         <strong id="zone">--</strong>
-        <small>Based on current or last BPM</small>
+        <small id="zoneShare">Rest / warm / work / peak</small>
       </article>
     </section>
 
     <section class="panel">
       <div class="panel-h">
-        <h2>Session trace</h2>
+        <h2>Heart rate</h2>
         <span id="sampleCount">0 samples</span>
       </div>
-      <canvas id="chart" height="220" role="img" aria-label="Heart rate over the last session"></canvas>
-      <p id="chartEmpty" class="empty">No heart-rate samples in this view.</p>
+      <canvas id="chart" height="240" role="img" aria-label="Heart rate over the last session"></canvas>
+      <p id="chartEmpty" class="empty">No heart-rate samples yet. Wear the strap and connect live.</p>
+    </section>
+
+    <section class="health" aria-label="Health monitor">
+      <article class="locked"><p>Skin temperature</p><strong>—</strong><small>Needs bonded history</small></article>
+      <article class="locked"><p>Respiratory rate</p><strong>—</strong><small>Needs overnight history</small></article>
+      <article class="locked"><p>Blood oxygen</p><strong>—</strong><small>Raw optical after bond</small></article>
+      <article class="locked"><p>Steps</p><strong>—</strong><small>Needs bonded history</small></article>
+      <article class="locked"><p>Stress</p><strong>—</strong><small>Needs HRV baseline</small></article>
+      <article class="locked"><p>VO2 max</p><strong>—</strong><small>Needs workout history</small></article>
     </section>
 
     <section class="split">
       <article class="panel">
-        <h2>What WHOOP can show</h2>
-        <table>
-          <thead><tr><th>Factor</th><th>WHOOP app</th><th>This dashboard</th></tr></thead>
-          <tbody>
-            <tr><td>Live heart rate</td><td>Yes</td><td>Yes, when worn and connected</td></tr>
-            <tr><td>R-R intervals / HRV</td><td>Yes</td><td>Yes, from live R-R packets</td></tr>
-            <tr><td>Resting heart rate</td><td>Overnight</td><td>Session estimate only</td></tr>
-            <tr><td>Heart-rate zones</td><td>Yes</td><td>Yes, from BPM</td></tr>
-            <tr><td>Battery and device info</td><td>Yes</td><td>Yes</td></tr>
-            <tr><td>Recovery 0-100%</td><td>Yes</td><td>Not computed. Needs overnight history</td></tr>
-            <tr><td>Strain 0-21</td><td>Yes</td><td>Not computed. Needs a full-day HR series</td></tr>
-            <tr><td>Sleep stages</td><td>Yes</td><td>Needs bonded history offload</td></tr>
-            <tr><td>Skin temperature</td><td>Yes</td><td>Needs bonded history offload</td></tr>
-            <tr><td>Respiratory rate</td><td>Yes</td><td>Needs overnight history</td></tr>
-            <tr><td>SpO2</td><td>Health Monitor</td><td>Raw optical only, after bond</td></tr>
-            <tr><td>Steps / activity</td><td>Yes</td><td>Needs bonded history offload</td></tr>
-            <tr><td>Stress score</td><td>Peak / Life</td><td>Not computed</td></tr>
-          </tbody>
-        </table>
+        <h2>R-R intervals</h2>
+        <p id="rrList" class="rr">No R-R intervals in this session.</p>
       </article>
       <article class="panel">
         <h2>Strap</h2>
         <dl class="kv">
           <div><dt>Name</dt><dd id="devName">--</dd></div>
           <div><dt>Model</dt><dd id="devModel">--</dd></div>
-          <div><dt>Serial</dt><dd id="devSerial">--</dd></div>
           <div><dt>Firmware</dt><dd id="devFw">--</dd></div>
-          <div><dt>Hardware</dt><dd id="devHw">--</dd></div>
-          <div><dt>Address</dt><dd id="devAddr">--</dd></div>
-          <div><dt>Signal</dt><dd id="rssi">--</dd></div>
+          <div><dt>Battery</dt><dd id="devBatt">--</dd></div>
         </dl>
-        <h2 class="subhead">Link notes</h2>
-        <ul id="notes" class="notes"></ul>
+        <p class="note" id="deviceNote">Open Device for serial, hardware, and address.</p>
       </article>
     </section>
   </main>
 
   <footer>
-    <p>Not affiliated with WHOOP. Not a medical device. Last-session BPM is stored history, not a live off-wrist reading.</p>
+    <p>Not affiliated with WHOOP. Not a medical device. Locked scores stay empty until the strap can provide the source data.</p>
   </footer>
 
   <script type="application/json" id="snapshotFallback">
-  {"source":"linux-ble-worn-capture","captured_at":"2026-12-29T13:00:40Z","wear":{"state":"off_wrist","live_hr":null},"device":{"name":"WHOOP 5B00809667","address":"C3:03:36:42:B9:0D","manufacturer":"WHOOP Inc.","model":"5.0","serial":"5B00809667","firmware":"50.42.1.0","hardware":"WG50_r45","battery":100,"rssi":-36},"link":{"connected":false,"paired":false,"bonded":false,"mode":"unbonded","notes":["Last worn session streamed 78-81 BPM.","Off-wrist check: connected, Heart Rate notify started, 0 packets in 12 seconds."]},"samples":[{"iso":"2026-12-29T12:59:09Z","hr":81,"rr_ms":[755]},{"iso":"2026-12-29T12:59:10Z","hr":81,"rr_ms":[777]},{"iso":"2026-12-29T12:59:11Z","hr":81,"rr_ms":[1541]},{"iso":"2026-12-29T12:59:12Z","hr":80,"rr_ms":[771]},{"iso":"2026-12-29T12:59:13Z","hr":80,"rr_ms":[765,732]},{"iso":"2026-12-29T13:00:18Z","hr":78,"rr_ms":[]},{"iso":"2026-12-29T13:00:19Z","hr":79,"rr_ms":[]}],"metrics":{"hr":79,"hr_min":78,"hr_max":81,"hr_avg":80.0,"hrv_rmssd":20.3,"rhr_estimate":78,"battery":100}}
+  {"captured_at":"2026-12-29T13:00:40Z","device":{"name":"WHOOP 5B00809667","model":"5.0","firmware":"50.42.1.0","battery":100},"samples":[{"hr":81,"rr_ms":[755]},{"hr":81,"rr_ms":[777]},{"hr":81,"rr_ms":[1541]},{"hr":80,"rr_ms":[771]},{"hr":80,"rr_ms":[765,732]},{"hr":78,"rr_ms":[]},{"hr":79,"rr_ms":[]}],"metrics":{"hr":79,"hr_min":78,"hr_max":81,"hr_avg":80.0,"hrv_rmssd":20.3,"rhr_estimate":78,"battery":100}}
   </script>
   <script src="./app.js"></script>
 </body>

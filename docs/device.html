@@ -6,47 +6,45 @@
   <title>Device · STRAP//LOCAL</title>
   <link rel="icon" href="./icon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./dash.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <nav class="nav">
-      <strong>STRAP//LOCAL</strong>
-      <div class="nav-links">
-        <a href="./index.html">Overview</a>
-        <a href="./live.html">Live</a>
-        <a href="./lab.html">Link lab</a>
-        <a class="active" href="./device.html">Device</a>
-      </div>
+  <header class="top">
+    <a class="brand" href="./index.html"><span class="mark">S</span><span><strong>STRAP//LOCAL</strong><small>WHOOP 5.0</small></span></a>
+    <nav class="pages">
+      <a href="./index.html">Overview</a>
+      <a href="./live.html">Live</a>
+      <a href="./device.html" aria-current="page">Device</a>
+      <a href="./lab.html">Link</a>
     </nav>
-    <h1>Device board</h1>
-    <p class="lead">Identity and battery from the last unbonded GATT read. No subscription, no bond.</p>
-    <div class="grid">
-      <article class="card">
-        <h2>Battery</h2>
-        <p class="kpi" id="batt">--%</p>
-      </article>
-      <article class="card">
-        <h2>Firmware</h2>
-        <p class="kpi" id="fw" style="font-size:28px">--</p>
-      </article>
-      <article class="card" style="grid-column: 1 / -1">
-        <h2>Identity</h2>
-        <dl class="kv" id="kv"></dl>
-      </article>
-    </div>
-  </div>
+  </header>
+  <main>
+    <section class="metrics">
+      <article><p>Battery</p><strong id="batt">--%</strong><small>Last unbonded read</small></article>
+      <article><p>Firmware</p><strong id="fw" style="font-size:24px">--</strong><small>Device Information</small></article>
+      <article><p>Model</p><strong id="model">--</strong><small>WHOOP 5.0</small></article>
+      <article><p>Hardware</p><strong id="hw" style="font-size:24px">--</strong><small>Board revision</small></article>
+    </section>
+    <section class="panel">
+      <h2>Identity</h2>
+      <dl class="kv" id="kv"></dl>
+    </section>
+  </main>
   <script>
     fetch("./data/snapshot.json").then((r) => r.json()).then((data) => {
       const d = data.device || {};
       document.getElementById("batt").textContent = (d.battery ?? "--") + "%";
       document.getElementById("fw").textContent = d.firmware || "--";
+      document.getElementById("model").textContent = d.model || "--";
+      document.getElementById("hw").textContent = d.hardware || "--";
       const kv = document.getElementById("kv");
-      [["Name", d.name], ["Manufacturer", d.manufacturer], ["Model", d.model], ["Serial", d.serial], ["Hardware", d.hardware], ["Address", d.address], ["RSSI", d.rssi != null ? d.rssi + " dBm" : "--"], ["Captured", data.captured_at]].forEach(([k, v]) => {
+      [["Name", d.name], ["Manufacturer", d.manufacturer], ["Serial", d.serial], ["Address", d.address], ["Signal", d.rssi != null ? d.rssi + " dBm" : "--"], ["Captured", data.captured_at]].forEach(([k, v]) => {
         const row = document.createElement("div");
         row.innerHTML = `<dt>${k}</dt><dd>${v || "--"}</dd>`;
         kv.appendChild(row);
       });
+    }).catch(() => {
+      document.getElementById("kv").innerHTML = "<div><dt>Status</dt><dd>Could not load snapshot</dd></div>";
     });
   </script>
 </body>

@@ -6,38 +6,37 @@
   <title>Live · STRAP//LOCAL</title>
   <link rel="icon" href="./icon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./dash.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
-  <div class="wrap">
-    <nav class="nav">
-      <strong>STRAP//LOCAL</strong>
-      <div class="nav-links">
-        <a href="./index.html">Overview</a>
-        <a class="active" href="./live.html">Live</a>
-        <a href="./lab.html">Link lab</a>
-        <a href="./device.html">Device</a>
-      </div>
+<body data-mode="off">
+  <header class="top">
+    <a class="brand" href="./index.html"><span class="mark">S</span><span><strong>STRAP//LOCAL</strong><small>WHOOP 5.0</small></span></a>
+    <nav class="pages">
+      <a href="./index.html">Overview</a>
+      <a href="./live.html" aria-current="page">Live</a>
+      <a href="./device.html">Device</a>
+      <a href="./lab.html">Link</a>
     </nav>
-    <h1>Unbonded live</h1>
-    <p class="lead">This board never asks BlueZ to pair. Chrome or Edge talks straight to the standard Heart Rate and Battery services.</p>
-    <div class="grid">
-      <article class="card">
-        <div class="pulse"><div><div class="kpi" id="bpm">--</div><small>BPM</small></div></div>
-        <p><button class="btn" id="go">Connect without pairing</button></p>
-        <p class="muted" id="status">Idle. Wear the strap, then connect.</p>
-      </article>
-      <article class="card">
-        <h2>Session</h2>
-        <dl class="kv">
-          <div><dt>Battery</dt><dd id="batt">--</dd></div>
-          <div><dt>Samples</dt><dd id="n">0</dd></div>
-          <div><dt>Min / max</dt><dd id="range">--</dd></div>
-          <div><dt>HRV RMSSD</dt><dd id="hrv">--</dd></div>
-        </dl>
-      </article>
+    <div class="actions">
+      <span id="status" class="status">Idle</span>
+      <button class="btn" id="go" type="button">Connect live</button>
     </div>
-  </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Live heart rate</p>
+        <div class="hr-line"><strong id="bpm">--</strong><span>BPM</span></div>
+        <p class="note">Wear the strap, then connect. Off-wrist sessions should stay blank.</p>
+      </div>
+      <dl class="hero-meta">
+        <div><dt>Battery</dt><dd id="batt">--</dd></div>
+        <div><dt>Samples</dt><dd id="n">0</dd></div>
+        <div><dt>Min / max</dt><dd id="range">--</dd></div>
+        <div><dt>HRV</dt><dd id="hrv">--</dd></div>
+      </dl>
+    </section>
+  </main>
   <script>
     const samples = [];
     const $ = (id) => document.getElementById(id);
@@ -57,7 +56,7 @@
       $("n").textContent = samples.length;
       $("bpm").textContent = hrs.at(-1) || "--";
       $("range").textContent = hrs.length ? Math.min(...hrs) + " / " + Math.max(...hrs) : "--";
-      const rr = samples.flatMap((s) => s.rr);
+      const rr = samples.flatMap((s) => s.rr).filter((v) => v >= 300 && v <= 1500);
       if (rr.length > 1) {
         let sum = 0;
         for (let i = 1; i < rr.length; i++) sum += (rr[i] - rr[i - 1]) ** 2;
@@ -68,9 +67,9 @@
       if (data.device && data.device.battery != null) $("batt").textContent = data.device.battery + "%";
     }).catch(() => {});
     $("go").onclick = async () => {
-      if (!navigator.bluetooth) { $("status").textContent = "Web Bluetooth needs Chrome or Edge."; return; }
+      if (!navigator.bluetooth) { $("status").textContent = "No Web Bluetooth"; return; }
       try {
-        $("status").textContent = "Pick WHOOP…";
+        $("status").textContent = "Pick WHOOP";
         const device = await navigator.bluetooth.requestDevice({
           filters: [{ namePrefix: "WHOOP" }, { services: ["heart_rate"] }],
           optionalServices: ["battery_service"],
@@ -82,28 +81,27 @@
         } catch (_) {}
         const char = await (await server.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
         await char.startNotifications();
-        $("status").textContent = "Streaming unbonded from " + (device.name || "WHOOP");
+        $("status").textContent = "Live";
+        document.body.dataset.mode = "live";
         let lastBeat = Date.now();
         char.addEventListener("characteristicvaluechanged", (ev) => {
           const sample = parseHr(ev.target.value);
-          if (sample.hr) {
-            samples.push(sample);
-            lastBeat = Date.now();
-            render();
-          }
+          if (sample.hr) { samples.push(sample); lastBeat = Date.now(); render(); }
         });
         device.addEventListener("gattserverdisconnected", () => {
           $("bpm").textContent = "--";
-          $("status").textContent = "Link lost. Last live BPM was cleared.";
+          $("status").textContent = "Link lost";
+          document.body.dataset.mode = "err";
         });
         setInterval(() => {
           if (Date.now() - lastBeat > 8000) {
             $("bpm").textContent = "--";
-            $("status").textContent = "No heart-rate packet. The strap may be off-wrist.";
+            $("status").textContent = "No signal";
+            document.body.dataset.mode = "off";
           }
         }, 1000);
       } catch (err) {
-        $("status").textContent = String(err);
+        $("status").textContent = "Connect failed";
       }
     };
   </script>
